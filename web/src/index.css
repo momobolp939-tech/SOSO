@@ -1,0 +1,406 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   The neon room.
+
+   One palette, used everywhere: a deep teal room, electric cyan for
+   everything alive, and a warm pink for anything that went wrong or
+   needs attention.
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    /* The room */
+    --bg-0: #03141d;
+    --bg-1: #062636;
+    --bg-2: #0a3a4f;
+    --bg-0-rgb: 3, 20, 29;
+    --bg-1-rgb: 6, 38, 54;
+    --bg-2-rgb: 10, 58, 79;
+
+    /* The neon */
+    --cyan: #22e6ff;
+    --cyan-soft: #5ef0ff;
+    --cyan-deep: #0b7a94;
+    --pink: #ff5fb0;
+    --cyan-rgb: 34, 230, 255;
+    --cyan-soft-rgb: 94, 240, 255;
+    --cyan-deep-rgb: 11, 122, 148;
+    --pink-rgb: 255, 95, 176;
+
+    /* Panels */
+    --panel: rgba(4, 27, 39, 0.74);
+    --panel-solid: #06212f;
+    --panel-border: rgba(34, 230, 255, 0.16);
+    --panel-border-strong: rgba(34, 230, 255, 0.38);
+
+    /* Words */
+    --text: #d9f4ff;
+    --text-dim: #8fc0d3;
+    --text-faint: #5b8ba0;
+    --text-rgb: 217, 244, 255;
+    --text-dim-rgb: 143, 192, 211;
+    --text-faint-rgb: 91, 139, 160;
+
+    /* Accent */
+    --accent: var(--cyan);
+    --accent-soft: var(--cyan-soft);
+    --accent-deep: var(--cyan-deep);
+    --accent-glow: rgba(34, 230, 255, 0.4);
+    --accent-rgb: 34, 230, 255;
+    --accent-soft-rgb: 94, 240, 255;
+    --accent-deep-rgb: 11, 122, 148;
+  }
+
+  /* Theme 2: White - Clean light theme with pink & green */
+  [data-theme="white"] {
+    --bg-0: #fafafa;
+    --bg-1: #ffffff;
+    --bg-2: #f0f0f0;
+    --bg-0-rgb: 250, 250, 250;
+    --bg-1-rgb: 255, 255, 255;
+    --bg-2-rgb: 240, 240, 240;
+
+    --pink: #ff69b4;
+    --green: #00ff88;
+    --pink-deep: #cc0066;
+    --green-deep: #00cc66;
+    --pink-rgb: 255, 105, 180;
+    --green-rgb: 0, 255, 136;
+    --pink-deep-rgb: 204, 0, 102;
+    --green-deep-rgb: 0, 204, 102;
+
+    --panel: rgba(255, 255, 255, 0.9);
+    --panel-solid: #ffffff;
+    --panel-border: rgba(255, 105, 180, 0.2);
+    --panel-border-strong: rgba(255, 105, 180, 0.4);
+
+    --text: #1a1a2e;
+    --text-dim: #4a4a6a;
+    --text-faint: #8888a0;
+    --text-rgb: 26, 26, 46;
+    --text-dim-rgb: 74, 74, 106;
+    --text-faint-rgb: 136, 136, 160;
+
+    --accent: var(--pink);
+    --accent-soft: var(--green);
+    --accent-deep: var(--pink-deep);
+    --accent-glow: rgba(255, 105, 180, 0.3);
+    --accent-rgb: 255, 105, 180;
+    --accent-soft-rgb: 0, 255, 136;
+    --accent-deep-rgb: 204, 0, 102;
+  }
+
+  /* Smooth theme transitions */
+  *,
+  *::before,
+  *::after {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, fill 0.3s ease, stroke 0.3s ease;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    color: var(--text);
+    background-color: var(--bg-0);
+    background-image:
+      radial-gradient(1100px 680px at 12% 112%, rgba(var(--accent-rgb), 0.26), transparent 62%),
+      radial-gradient(900px 620px at 88% 8%, rgba(var(--accent-deep-rgb), 0.3), transparent 64%),
+      radial-gradient(700px 700px at 55% 120%, rgba(var(--bg-0-rgb), 0.85), transparent 70%),
+      linear-gradient(145deg, var(--bg-1), var(--bg-2) 48%, var(--bg-1));
+    background-attachment: fixed;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgba(var(--accent-rgb), 0.28);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ----------------------------------------------------------------
+     Panels
+     ---------------------------------------------------------------- */
+  .neon-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .neon-panel-strong {
+    background: rgba(var(--bg-1-rgb), 0.9);
+    border: 1px solid var(--panel-border-strong);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-radius: 18px;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.55),
+      0 0 30px rgba(var(--accent-rgb), 0.08);
+  }
+
+  /* A hairline is a border in the room's own colour, not the browser's. */
+  .hairline {
+    border-color: var(--panel-border);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  /* ----------------------------------------------------------------
+     Buttons
+     ---------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    background: rgba(var(--accent-rgb), 0.06);
+    transition: all 0.18s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--panel-border-strong);
+    background: rgba(var(--accent-rgb), 0.12);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.9), rgba(var(--accent-deep-rgb), 0.9));
+    border-color: rgba(var(--accent-soft-rgb), 0.7);
+    color: var(--bg-0);
+    font-weight: 700;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(var(--accent-soft-rgb), 0.95), rgba(var(--accent-deep-rgb), 0.95));
+  }
+
+  .btn-pink {
+    border-color: rgba(var(--pink-rgb), 0.45);
+    background: rgba(var(--pink-rgb), 0.12);
+    color: var(--pink);
+  }
+
+  .btn-pink:hover:not(:disabled) {
+    border-color: rgba(var(--pink-rgb), 0.7);
+    background: rgba(var(--pink-rgb), 0.2);
+  }
+
+  .btn-active {
+    background: rgba(var(--accent-rgb), 0.2);
+    border-color: var(--panel-border-strong);
+    color: var(--accent-soft);
+    box-shadow: inset 0 0 16px rgba(var(--accent-rgb), 0.25);
+  }
+
+  /* ----------------------------------------------------------------
+     Inputs
+     ---------------------------------------------------------------- */
+  .input {
+    width: 100%;
+    background: rgba(var(--bg-0-rgb), 0.72);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+  }
+
+  .input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ----------------------------------------------------------------
+     Chips
+     ---------------------------------------------------------------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    background: rgba(var(--accent-rgb), 0.09);
+    color: var(--accent-soft);
+    cursor: default;
+    white-space: nowrap;
+  }
+
+  .chip-pink {
+    border-color: rgba(var(--pink-rgb), 0.3);
+    background: rgba(var(--pink-rgb), 0.1);
+    color: var(--pink);
+  }
+
+  .chip-muted {
+    border-color: rgba(var(--text-dim-rgb), 0.22);
+    background: rgba(var(--text-dim-rgb), 0.08);
+    color: var(--text-dim);
+  }
+
+  /* ----------------------------------------------------------------
+     Small parts
+     ---------------------------------------------------------------- */
+  .label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .scroll-area {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--accent-rgb), 0.28) transparent;
+  }
+
+  .scroll-area::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-rgb), 0.22);
+    border-radius: 99px;
+  }
+
+  .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--accent-rgb), 0.4);
+  }
+
+  .rise {
+    animation: soso-rise 0.35s ease both;
+  }
+}
+
+@layer utilities {
+  @keyframes blink {
+    0%,
+    92%,
+    to {
+      opacity: 1;
+    }
+    96% {
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes soso-rise {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-blink {
+    animation: blink 5s linear infinite;
+  }
+}
+
+@layer utilities {
+  @keyframes introFloat {
+    0%   { transform: translateY(0) translateX(0); }
+    50%  { transform: translateY(-20px) translateX(8px); }
+    100% { transform: translateY(-40px) translateX(-5px); }
+  }
+
+  @keyframes introPulse {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50%      { opacity: 1;   transform: scale(1.1); }
+  }
+
+  @keyframes introShimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+}
