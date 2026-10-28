@@ -12,7 +12,7 @@ primary_region = 'lhr'
 
 [build]
 [http_service]
-  internal_port = 10000
+  internal_port = 4010
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
