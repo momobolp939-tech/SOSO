@@ -6,6 +6,10 @@
 app = 'soso-summer-surf-6712'
 primary_region = 'lhr'
 
+[env]
+  PORT = "10000"
+  HOST = "0.0.0.0"
+
 [build]
 [http_service]
   internal_port = 10000
