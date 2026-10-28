@@ -490,7 +490,13 @@ export const gemini = {
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents: [
           ...geminiContents(messages, images),
-          { role: 'model', parts: functionCalls.map(fc => ({ function_call: fc.functionCall })) },
+          { role: 'model', parts: functionCalls.map(fc => ({ 
+            function_call: { 
+              name: fc.functionCall.name, 
+              args: fc.functionCall.args,
+              ...(fc.functionCall.thought_signature !== undefined ? { thought_signature: fc.functionCall.thought_signature } : {})
+            } 
+          })) },
           { role: 'user', parts: functionResponses.map(fr => ({ function_response: fr.function_response })) }
         ],
         generationConfig: {
