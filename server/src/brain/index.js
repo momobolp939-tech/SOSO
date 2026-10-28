@@ -193,7 +193,9 @@ async function runChain(chain, invoke, deadline) {
         // provider cooldown, so one broken provider cannot drain the whole
         // day's allowance while the others are working fine.
         if (!isLast) spendQuota();
-        return { text, provider: provider.id, failures };
+        // A provider succeeded — clear earlier failures so the operator
+        // only sees the working answer, not transient provider errors.
+        return { text, provider: provider.id, failures: [] };
       }
       failures.push({ label: provider.label, error: 'returned an empty reply' });
       coolDown(provider, 'stopped answering properly', 5 * 60_000);
