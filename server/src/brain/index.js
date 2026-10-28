@@ -147,6 +147,13 @@ function coolDown(provider, reason, ms) {
   }
 }
 
+/** Returns true when every remote (non-local) provider is on cooldown. */
+function allRemoteCooledDown(chain) {
+  const remote = chain.filter((p) => p.id !== 'local');
+  if (remote.length === 0) return false;
+  return remote.every((p) => cooldownFor(p) !== null);
+}
+
 function isQuotaProblem(error) {
   return /quota|too many requests|429|RESOURCE_EXHAUSTED/i.test(errorText(error));
 }
@@ -167,6 +174,7 @@ function errorText(error) {
  */
 async function runChain(chain, invoke, deadline) {
   const failures = [];
+  let skippedByCooldown = 0;
 
   for (let i = 0; i < chain.length; i += 1) {
     const provider = chain[i];
@@ -179,9 +187,12 @@ async function runChain(chain, invoke, deadline) {
     }
 
     // Recently broken: skip without waiting on it again.
+    // BUT if every remote provider is cooled down, ignore cooldowns and try
+    // them anyway — better a slow answer than no answer at all.
     const cooling = isLast ? null : cooldownFor(provider);
-    if (cooling) {
+    if (cooling && !allRemoteCooledDown(chain)) {
       failures.push({ label: provider.label, error: cooling.reason });
+      skippedByCooldown += 1;
       continue;
     }
 
@@ -198,15 +209,15 @@ async function runChain(chain, invoke, deadline) {
         return { text, provider: provider.id, failures: [] };
       }
       failures.push({ label: provider.label, error: 'returned an empty reply' });
-      coolDown(provider, 'stopped answering properly', 5 * 60_000);
+      coolDown(provider, 'stopped answering properly', 2 * 60_000);
     } catch (err) {
       const raw = err?.message || String(err);
       const message = /abort/i.test(raw) ? 'timed out' : raw;
       failures.push({ label: provider.label, error: message });
 
       if (isQuotaProblem(message)) {
-        // An account with no credits left needs money, not time — do not keep
-        // asking it for a whole day.
+        // Quota failures need time, but not a whole day — retry sooner so
+        // the operator isn't stuck on the offline brain for hours.
         const outOfCredit = /no credits remaining|insufficient_quota|billing|quota exceeded/i.test(
           message,
         );
@@ -215,16 +226,19 @@ async function runChain(chain, invoke, deadline) {
           outOfCredit
             ? 'the account has no credits left'
             : `daily quota exhausted — resets in ${quotaResetHint()}`,
-          outOfCredit ? 24 * 3600_000 : 60 * 60_000,
+          outOfCredit ? 24 * 3600_000 : 15 * 60_000,
         );
       } else if (isTimeout(message)) {
-        coolDown(provider, 'timed out', 3 * 60_000);
+        coolDown(provider, 'timed out', 2 * 60_000);
       } else if (/no text|empty/i.test(message)) {
-        coolDown(provider, 'stopped answering properly', 5 * 60_000);
+        coolDown(provider, 'stopped answering properly', 2 * 60_000);
       }
     }
   }
 
+  // If every remote provider was skipped by cooldown, we intentionally fell
+  // through here having tried none of them. Return empty so the caller can
+  // decide what to do (offline brain).
   return { text: '', provider: 'none', failures };
 }
 
