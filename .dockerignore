@@ -1,0 +1,44 @@
+# flyctl launch added from .gitignore
+**/node_modules
+**/dist
+**/data
+**/.env
+**/*.log
+**/.DS_Store
+
+# flyctl launch added from web/.gitignore
+# Dependencies
+web/**/node_modules
+
+# Build outputs
+web/**/dist
+web/**/build
+
+# Environment files
+web/**/.env
+web/**/.env.local
+web/**/.env.*.local
+
+# IDE
+web/**/.vscode
+web/**/.idea
+web/**/*.swp
+web/**/*.swo
+
+# OS
+web/**/.DS_Store
+web/**/Thumbs.db
+
+# Logs
+web/**/*.log
+web/**/npm-debug.log*
+web/**/yarn-debug.log*
+web/**/yarn-error.log*
+
+# Testing
+web/**/coverage
+
+# Misc
+web/**/*.tgz
+web/**/.cache
+fly.toml

@@ -1,26 +1,37 @@
-app = "soso"
-primary_region = "iad"
+# fly.toml app configuration file generated for soso-lucid-haze-7054 on 2026-10-28T14:37:32-06:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'soso-lucid-haze-7054'
+primary_region = 'iad'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  PORT = "4010"
-  HOST = "0.0.0.0"
-  LLM_PROVIDER = "auto"
+  HOST = '0.0.0.0'
+  LLM_PROVIDER = 'auto'
+  PORT = '4010'
 
 [[mounts]]
-  source = "soso_data"
-  destination = "/app/server/data"
+  source = 'soso_data'
+  destination = '/app/server/data'
 
 [[services]]
+  protocol = 'tcp'
   internal_port = 4010
-  protocol = "tcp"
 
   [[services.ports]]
     port = 443
-    handlers = ["tls", "http"]
+    handlers = ['tls', 'http']
 
   [[services.ports]]
     port = 80
-    handlers = ["http"]
+    handlers = ['http']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
+  memory_mb = 1024
