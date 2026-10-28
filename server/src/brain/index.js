@@ -168,22 +168,6 @@ function errorText(error) {
 async function runChain(chain, invoke, deadline) {
   const failures = [];
 
-  // Check quota ONLY in auto mode. When a specific provider is requested,
-  // let it try (and fail with a clear error) rather than blocking it due to
-  // global quota exhaustion.
-  const inAutoMode = config.llmProvider === 'auto';
-  const quotaExhausted = !quotaAvailable();
-  if (inAutoMode && quotaExhausted) {
-    const localProvider = chain.find((p) => p.id === 'local');
-    if (localProvider) {
-      return invoke(localProvider, [{
-        label: 'quota',
-        error: `Daily brain budget exhausted (${config.llmDailyBudget}/day) — resets in ${quotaResetHint()}`
-      }]);
-    }
-    return { text: '', provider: 'none', failures: [{ label: 'quota', error: `Daily brain budget exhausted (${config.llmDailyBudget}/day) — resets in ${quotaResetHint()}` }] };
-  }
-
   for (let i = 0; i < chain.length; i += 1) {
     const provider = chain[i];
     const isLast = i === chain.length - 1;
@@ -199,24 +183,6 @@ async function runChain(chain, invoke, deadline) {
     if (cooling) {
       failures.push({ label: provider.label, error: cooling.reason });
       continue;
-    }
-
-    // Daily budget exhausted — do not spend a request we do not have.
-    // Only skip in auto mode; explicit provider requests should still try.
-    if (!isLast && inAutoMode && !quotaAvailable()) {
-      const msg = `Daily brain budget exhausted (${config.llmDailyBudget}/day) — resets in ${quotaResetHint()}`;
-      failures.push({ label: provider.label, error: msg });
-      coolDown(
-        chain[i - 1]?.id ?? 'quota',
-        `Daily quota exhausted — resets in ${quotaResetHint()}`,
-        60 * 60_000,
-      );
-      // Skip remaining cloud providers
-      const localProvider = chain.find((p) => p.id === 'local');
-      if (localProvider) {
-        return invoke(localProvider, []);
-      }
-      return { text: '', provider: 'none', failures: [{ label: 'quota', error: `Daily brain budget exhausted (${config.llmDailyBudget}/day) — resets in ${quotaResetHint()}` }] };
     }
 
     try {
