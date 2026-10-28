@@ -1,0 +1,8 @@
+# Fly.io deployment configuration
+# See: https://fly.io/docs/app-configuration/
+
+node_modules/
+.env
+*.log
+npm-debug.log*
+.DS_Store

@@ -1,0 +1,26 @@
+app = "soso"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "4010"
+  HOST = "0.0.0.0"
+  LLM_PROVIDER = "auto"
+
+[[mounts]]
+  source = "soso_data"
+  destination = "/app/server/data"
+
+[[services]]
+  internal_port = 4010
+  protocol = "tcp"
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
