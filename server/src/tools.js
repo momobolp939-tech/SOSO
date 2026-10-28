@@ -223,7 +223,7 @@ registerTool({
     required: ['query']
   },
   execute: async ({ query, limit = 10 }) => {
-    const { hybridSearch } = await import('./memory.js');
+    const { hybridSearch } = await import('./rag.js');
     const results = await hybridSearch(query, { limit });
     return { results };
   }

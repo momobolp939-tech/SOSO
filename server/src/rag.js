@@ -123,11 +123,13 @@ export async function semanticSearch(query, options = {}) {
 
   for (const table of tables) {
     try {
+      const archivedTable = ['facts', 'ideas', 'observations', 'research'].includes(table);
+      const where = archivedTable ? 'WHERE m.archived = 0' : '';
       const vectors = all(`
         SELECT v.memory_id, v.embedding, v.text_content, m.*
         FROM ${table}_vectors v
         JOIN ${table} m ON m.id = v.memory_id
-        WHERE m.archived = 0
+        ${where}
       `);
 
       for (const vec of vectors) {
