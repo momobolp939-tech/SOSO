@@ -43,8 +43,20 @@ async function providerChain() {
   if (wanted !== 'auto') {
     const chosen = ALL.find((p) => p.id === wanted);
     if (chosen) {
-      if (chosen.id === 'ollama' && !(await ollamaReachable())) return [local];
-      return [chosen, local];
+      if (chosen.id === 'ollama') {
+        if (!(await ollamaReachable())) {
+          const fallbacks = PROVIDERS.filter(p => p.id !== 'ollama' && p.available());
+          if (await ollamaReachable()) fallbacks.push(ollama);
+          fallbacks.push(local);
+          return fallbacks;
+        }
+        return [chosen, local];
+      }
+      // Even when a specific provider is requested, try others as fallbacks
+      const fallbacks = PROVIDERS.filter(p => p.id !== chosen.id && p.available() && p.id !== 'ollama');
+      if (await ollamaReachable()) fallbacks.push(ollama);
+      fallbacks.push(local);
+      return [chosen, ...fallbacks];
     }
   }
 

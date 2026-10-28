@@ -513,14 +513,10 @@ export const gemini = {
         
         return { text, raw: secondJson, toolCalls: functionCalls.map(p => p.functionCall) };
       } catch (err) {
-        // If the second request fails (e.g., thought_signature error), 
-        // fall back gracefully instead of breaking the chain
-        console.warn('[Gemini] Second request failed, falling back:', err.message);
-        return { 
-          text: `I tried to use the ${functionCalls[0].functionCall.name} tool but encountered an issue processing the result. The tool executed successfully.`, 
-          raw: json, 
-          toolCalls: functionCalls.map(p => p.functionCall) 
-        };
+        // If the second request fails, throw so the provider chain falls
+        // through to the next available provider instead of returning a
+        // canned error message.
+        throw new Error(`Gemini tool result processing failed: ${err.message}`);
       }
     }
 
