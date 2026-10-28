@@ -449,7 +449,7 @@ export async function socialSearch(query, { limit = 6, places } = {}) {
 
         // Friendlier messages for common platform errors
         if (/403|forbidden/i.test(raw)) {
-          note = 'Blocked by the platform (HTTP 403) — try again later';
+          note = 'Blocked by the platform (HTTP 403) — social sites often block cloud servers; try Reddit or Hacker News instead';
         } else if (/404|not found/i.test(raw)) {
           note = 'Platform rejected the request (HTTP 404) — session may be expired';
         } else if (/400|bad request/i.test(raw)) {
@@ -457,9 +457,11 @@ export async function socialSearch(query, { limit = 6, places } = {}) {
         } else if (/402|payment required/i.test(raw)) {
           note = 'Platform requires paid API access (HTTP 402) — add X_BEARER_TOKEN';
         } else if (/unexpected end of json|failed to fetch|fetch failed/i.test(raw)) {
-          note = 'Platform returned no usable data — try again later';
+          note = 'Platform returned no usable data — social sites often block cloud servers';
         } else if (/429|too many requests/i.test(raw)) {
           note = 'Rate limited by the platform — try again later';
+        } else if (/empty|no usable data/i.test(raw)) {
+          note = 'Platform returned no usable data';
         }
 
         return {
