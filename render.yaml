@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: soso
+    env: node
+    region: oregon
+    buildCommand: |
+      npm install
+      npm --workspace web run build
+    startCommand: npm --workspace server run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: HOST
+        value: 0.0.0.0
+      - key: LLM_PROVIDER
+        value: auto
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: BRAVE_API_KEY
+        sync: false
+      - key: SERPER_API_KEY
+        sync: false
+      - key: SOSO_TTS_VOICE
+        value: Kore
+      - key: VOICE_DAILY_BUDGET
+        value: 10
+      - key: LLM_DAILY_BUDGET
+        value: 60
+    disk:
+      name: soso-data
+      mountPath: /opt/render/project/src/server/data
+      sizeGB: 1

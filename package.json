@@ -1,0 +1,24 @@
+{
+  "name": "soso",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Soso — a curious little robot that sees, listens, researches, remembers and hunts income ideas",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "concurrently -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "start": "npm --workspace server run start",
+    "typecheck": "npm --workspace web run typecheck",
+    "check:server": "node --check server/src/index.js",
+    "phone": "node server/tools/phone.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
