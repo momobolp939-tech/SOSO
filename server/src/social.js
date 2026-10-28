@@ -418,15 +418,18 @@ export async function socialSearch(query, { limit = 6, places } = {}) {
 
   const settled = await Promise.all(
     wanted.map(async (place) => {
-      if (place.needs && !config[place.needs]) {
-        return {
-          id: place.id,
-          name: place.name,
-          ok: false,
-          closed: true,
-          note: place.note,
-          items: [],
-        };
+      if (place.needs) {
+        const cred = String(config[place.needs] || '').trim();
+        if (!cred) {
+          return {
+            id: place.id,
+            name: place.name,
+            ok: false,
+            closed: true,
+            note: place.note,
+            items: [],
+          };
+        }
       }
       try {
         const items = await place.search(subject, limit);
@@ -441,12 +444,30 @@ export async function socialSearch(query, { limit = 6, places } = {}) {
           items: items.slice(0, limit),
         };
       } catch (err) {
+        const raw = String(err?.message || 'Could not reach it');
+        let note = raw;
+
+        // Friendlier messages for common platform errors
+        if (/403|forbidden/i.test(raw)) {
+          note = 'Blocked by the platform (HTTP 403) — try again later';
+        } else if (/404|not found/i.test(raw)) {
+          note = 'Platform rejected the request (HTTP 404) — session may be expired';
+        } else if (/400|bad request/i.test(raw)) {
+          note = 'Platform rejected the request (HTTP 400) — session may be expired';
+        } else if (/402|payment required/i.test(raw)) {
+          note = 'Platform requires paid API access (HTTP 402) — add X_BEARER_TOKEN';
+        } else if (/unexpected end of json|failed to fetch|fetch failed/i.test(raw)) {
+          note = 'Platform returned no usable data — try again later';
+        } else if (/429|too many requests/i.test(raw)) {
+          note = 'Rate limited by the platform — try again later';
+        }
+
         return {
           id: place.id,
           name: place.name,
           ok: false,
           closed: false,
-          note: err?.message || 'Could not reach it',
+          note,
           items: [],
         };
       }
